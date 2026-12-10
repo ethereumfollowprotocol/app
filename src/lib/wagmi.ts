@@ -147,6 +147,9 @@ export const chains: [ChainWithDetails, ...ChainWithDetails[]] = [
 
 const combinedConnectors = [unicornConnector, ...connectors, safe()]
 
+// Optional custom mainnet RPC; when set it's tried first, ahead of Alchemy
+const mainnetRpcUrl = process.env.NEXT_PUBLIC_MAINNET_RPC_URL
+
 const config = createConfig({
   ssr: true,
   connectors: combinedConnectors,
@@ -156,6 +159,7 @@ const config = createConfig({
   }),
   transports: {
     [mainnet.id]: fallback([
+      ...(mainnetRpcUrl ? [http(mainnetRpcUrl, { batch: true })] : []),
       http(`https://eth-mainnet.g.alchemy.com/v2/${process.env.NEXT_PUBLIC_MAINNET_ALCHEMY_ID}`, {
         batch: true,
       }),
