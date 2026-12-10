@@ -1,9 +1,9 @@
 import { base, mainnet, optimism } from 'viem/chains'
-import { createPublicClient, getContract, http, type Address } from 'viem'
+import { createPublicClient, getContract, type Address } from 'viem'
 
 import { efpListRegistryAbi } from '../abi'
 import { DEFAULT_CHAIN } from './chains'
-import { rpcProviders } from './rpc-providers'
+import { transports } from '#/lib/transports'
 
 export const coreEfpContracts: {
   EFPAccountMetadata: Address
@@ -31,6 +31,6 @@ export const listRegistryContract = getContract({
   abi: efpListRegistryAbi,
   client: createPublicClient({
     chain: DEFAULT_CHAIN,
-    transport: http(rpcProviders[DEFAULT_CHAIN.id]),
+    transport: transports[DEFAULT_CHAIN.id],
   }),
 })

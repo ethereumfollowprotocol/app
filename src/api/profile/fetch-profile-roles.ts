@@ -1,10 +1,10 @@
 import type { Config, UseChainsReturnType } from 'wagmi'
-import { createPublicClient, fromHex, getContract, http, type Address } from 'viem'
+import { createPublicClient, fromHex, getContract, type Address } from 'viem'
 
 import { efpListRecordsAbi } from '#/lib/abi'
 import type { ProfileRoles } from '#/types/requests'
 import { DEFAULT_CHAIN } from '#/lib/constants/chains'
-import { rpcProviders } from '#/lib/constants/rpc-providers'
+import { transports, type TransportChainId } from '#/lib/transports'
 import { coreEfpContracts, listRegistryContract } from '#/lib/constants/contracts'
 
 export const fetchProfileRoles = async ({
@@ -43,7 +43,7 @@ export const fetchProfileRoles = async ({
     abi: efpListRecordsAbi,
     client: createPublicClient({
       chain: listStorageLocationChain || DEFAULT_CHAIN,
-      transport: http(rpcProviders[listStorageLocationChain?.id || DEFAULT_CHAIN.id]),
+      transport: transports[(listStorageLocationChain?.id || DEFAULT_CHAIN.id) as TransportChainId],
     }),
   })
 

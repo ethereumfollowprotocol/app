@@ -1,4 +1,4 @@
-import { http, fromHex, isAddress, type Chain, getContract, type Address, createPublicClient } from 'viem'
+import { fromHex, isAddress, type Chain, getContract, type Address, createPublicClient } from 'viem'
 import { useEffect, useState } from 'react'
 import { useAccount, useChains } from 'wagmi'
 import { useQuery } from '@tanstack/react-query'
@@ -9,7 +9,7 @@ import { resolveEnsAddress } from '#/utils/ens'
 import type { ListSettingsKey } from '#/types/common'
 import { DEFAULT_CHAIN } from '#/lib/constants/chains'
 import { fetchListState } from '#/api/fetch-list-state'
-import { rpcProviders } from '#/lib/constants/rpc-providers'
+import { transports, type TransportChainId } from '#/lib/transports'
 import type { ProfileDetailsResponse } from '#/types/requests'
 import { INITIAL_CHANGED_VALUES } from '#/lib/constants/list-settings'
 import { coreEfpContracts, listRegistryContract } from '#/lib/constants/contracts'
@@ -208,7 +208,7 @@ const useListSettings = ({ profile, list }: { profile: ProfileDetailsResponse; l
       abi: efpListRecordsAbi,
       client: createPublicClient({
         chain: listStorageLocationChain || DEFAULT_CHAIN,
-        transport: http(rpcProviders[listStorageLocationChain?.id || DEFAULT_CHAIN.id]),
+        transport: transports[(listStorageLocationChain?.id || DEFAULT_CHAIN.id) as TransportChainId],
       }),
     })
 

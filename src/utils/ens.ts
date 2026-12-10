@@ -1,7 +1,7 @@
 import { normalize } from 'viem/ens'
 import { mainnet } from 'viem/chains'
-import { createPublicClient, http } from 'viem'
-import { rpcProviders } from '#/lib/constants/rpc-providers'
+import { createPublicClient } from 'viem'
+import { transports } from '#/lib/transports'
 
 export const resolveEnsProfile = async (address: `0x${string}`) => {
   const resolvedName = await resolveEnsName(address)
@@ -26,7 +26,7 @@ export const resolveEnsProfile = async (address: `0x${string}`) => {
 export const resolveEnsName = async (address: `0x${string}`) => {
   const publicClient = createPublicClient({
     chain: mainnet,
-    transport: http(rpcProviders[1]),
+    transport: transports[mainnet.id],
   })
   const lookup = await publicClient.getEnsName({ address })
 
@@ -37,7 +37,7 @@ export const resolveEnsAddress = async (name: string) => {
   try {
     const publicClient = createPublicClient({
       chain: mainnet,
-      transport: http(rpcProviders[1]),
+      transport: transports[mainnet.id],
     })
     const ensAddress = await publicClient.getEnsAddress({
       name: normalize(name),

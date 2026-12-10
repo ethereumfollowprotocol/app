@@ -10,11 +10,12 @@ import {
 import { mainnet, optimism, base } from 'wagmi/chains'
 import { type Chain, connectorsForWallets } from '@rainbow-me/rainbowkit'
 import { safe } from 'wagmi/connectors'
-import { http, fallback, createStorage, cookieStorage, createConfig } from 'wagmi'
+import { createStorage, cookieStorage, createConfig } from 'wagmi'
 import { createThirdwebClient, defineChain as thirdwebDefineChain } from 'thirdweb'
 import { inAppWalletConnector } from '@thirdweb-dev/wagmi-adapter'
 
 import { APP_DESCRIPTION, APP_NAME, APP_URL } from '#/lib/constants'
+import { transports } from '#/lib/transports'
 
 const thirdwebClientId = process.env.NEXT_PUBLIC_THIRDWEB_CLIENT_ID || '4e8c81182c3709ee441e30d776223354'
 const unicornFactoryAddress =
@@ -147,9 +148,6 @@ export const chains: [ChainWithDetails, ...ChainWithDetails[]] = [
 
 const combinedConnectors = [unicornConnector, ...connectors, safe()]
 
-// Optional custom mainnet RPC; when set it's tried first, ahead of Alchemy
-const mainnetRpcUrl = process.env.NEXT_PUBLIC_MAINNET_RPC_URL
-
 const config = createConfig({
   ssr: true,
   connectors: combinedConnectors,
@@ -157,40 +155,7 @@ const config = createConfig({
   storage: createStorage({
     storage: cookieStorage,
   }),
-  transports: {
-    [mainnet.id]: fallback([
-      ...(mainnetRpcUrl ? [http(mainnetRpcUrl, { batch: true })] : []),
-      http(`https://eth-mainnet.g.alchemy.com/v2/${process.env.NEXT_PUBLIC_MAINNET_ALCHEMY_ID}`, {
-        batch: true,
-      }),
-      http(`https://smart-cosmological-telescope.quiknode.pro/${process.env.NEXT_PUBLIC_QUICKNODE_ID}`, {
-        batch: true,
-      }),
-      http('https://eth.llamarpc.com', {
-        batch: true,
-      }),
-    ]),
-    [optimism.id]: fallback([
-      http(`https://opt-mainnet.g.alchemy.com/v2/${process.env.NEXT_PUBLIC_OPTIMISM_ALCHEMY_ID}`, {
-        batch: true,
-      }),
-      http(`https://smart-cosmological-telescope.optimism.quiknode.pro/${process.env.NEXT_PUBLIC_QUICKNODE_ID}`, {
-        batch: true,
-      }),
-      http(`https://mainnet.optimism.io`, {
-        batch: true,
-      }),
-    ]),
-    [base.id]: fallback([
-      http(`https://base-mainnet.g.alchemy.com/v2/${process.env.NEXT_PUBLIC_BASE_ALCHEMY_ID}`, {
-        batch: true,
-      }),
-      http(`https://smart-cosmological-telescope.base-mainnet.quiknode.pro/${process.env.NEXT_PUBLIC_QUICKNODE_ID}`, {
-        batch: true,
-      }),
-      http('https://mainnet.base.org/', { batch: true }),
-    ]),
-  },
+  transports,
 })
 
 export default config
