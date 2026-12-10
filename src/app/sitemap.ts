@@ -42,9 +42,10 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
       (file) =>
         validRoutes.includes(file.name) &&
         // exclude api routes and dynamic pages
-        file.path.matchAll(/[\[\]\(\)]|\/api\//g).next().done
+        // (Dirent.parentPath, not the removed Dirent.path, which is undefined on newer Node)
+        file.parentPath.matchAll(/[\[\]\(\)]|\/api\//g).next().done
     )
-    .map((file) => file.path.replace(appDirectoryPath, '').replaceAll(/[\\\/]/g, ''))
+    .map((file) => file.parentPath.replace(appDirectoryPath, '').replaceAll(/[\\\/]/g, ''))
 
   const transformedStaticRoutes = staticRoutes.map((route) => ({
     url: `${SITE_URL}/${route}`,

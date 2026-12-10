@@ -4,6 +4,9 @@
   "description": "Ethereum Follow Protocol App",
   "repository": "github:ethereumfollowprotocol/app",
   "type": "module",
+  "engines": {
+    "node": "26.x"
+  },
   "scripts": {
     "clean": "/bin/bash ./scripts/clean.sh",
     "build": "NODE_OPTIONS=\"${NODE_OPTIONS:-} --no-warnings --max-old-space-size=4096\" NODE_ENV='production' next build",
